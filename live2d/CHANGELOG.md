@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0
+
+- An official pack: the package is `prisx/live2d-cubism` (it was
+  `owenliu0924/live2d-cubism`), its sources are in
+  [PrisX/prismatix-extensions](https://github.com/PrisX/prismatix-extensions)
+  under `live2d/`, and it is built and tested against a released engine
+  (PrismatiX 0.1.0-rc.3): packed, installed into a new game, validated and
+  played in the QA Player with the mock Core.
+- The manifest says the API line it is written for (`apiVersion` 0.1).
+- The plugin builds against the engine's current `PxPluginAbi.h` (native ABI
+  1.2), the copy `@prisx/prismatix-cli` ships for native extensions.
+
 ## 0.4.0
 
 - Builds against PrismatiX Engine `3503043` (packages `@prisx/prismatix-*`).

@@ -8,7 +8,7 @@
 //   - "Add Live2D model…" in Assets (the `model` importer, studio/import.ts);
 //   - the choices for the commands' dropdowns (parameterOptions): motions,
 //     expressions, parameters, named in the manifest as
-//     owenliu0924/live2d-cubism:<id>. `model` is a resource parameter, so
+//     prisx/live2d-cubism:<id>. `model` is a resource parameter, so
 //     Studio's own file picker lists the .model3.json files.
 // The logic is in studio/model.ts (unit-tested); this file only wires it up.
 

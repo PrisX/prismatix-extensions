@@ -5,20 +5,22 @@ game: idle animation, motions, expressions, blinking, breathing, lip sync to
 the voice (or the text), looking at the pointer or a point, fades, dimming,
 mirroring, and save, load and rollback that put a model back exactly as it was.
 
-Windows, macOS, Linux and Android (arm64); not the Web or iOS. Needs
-PrismatiX Engine from `master` at commit `3503043` or later.
+Windows, macOS, Linux and Android (arm64); not the Web or iOS. An official
+PrismatiX pack (`prisx/live2d-cubism`), built and tested against PrismatiX
+0.1.0-rc.3; see the [repository's README](../README.md) for how it is built.
 
 The guide, with a worked example: [docs/guide.md](docs/guide.md).
 
 ## 1. Install the extension
 
-Download the files from [Releases](https://github.com/owenliu0924/prismatix-ext-live2d/releases):
-the main package `owenliu0924-live2d-cubism-<version>.pxext` and the
+Take the files from the official packs' release folder (`node tools/check.mjs`
+at the repository root writes it, see the [repository's README](../README.md)):
+the main package `prisx-live2d-cubism-<version>.pxext` and the
 `…-native-<platform>.pxext` for each platform you build for. Keep them in
 one folder, then in your project:
 
 ```sh
-prismatix extension add ./owenliu0924-live2d-cubism-0.4.0.pxext --allow-native
+prismatix extension add ./prisx-live2d-cubism-0.5.0.pxext --allow-native
 ```
 
 Add `--platform win32-x64,android-arm64` (every platform you need) to build

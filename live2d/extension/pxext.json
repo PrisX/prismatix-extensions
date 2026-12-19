@@ -1,7 +1,7 @@
 {
   "format": "PrismatiXExtensionPackage",
   "formatVersion": 1,
-  "id": "owenliu0924/live2d-cubism",
+  "id": "prisx/live2d-cubism",
   "displayName": "Live2D (Cubism)",
   "description": "Live2D Cubism models in the Story: idle, motions, expressions, blinking, lip sync to the voice or text, looking at the pointer, fades and dimming, saved with the game. You supply Live2D's Cubism Core.",
   "displayNames": {
@@ -17,12 +17,14 @@
     "en": "Live2D Cubism models in the Story: idle, motions, expressions, blinking, lip sync to the voice or text, looking at the pointer, fades and dimming, saved with the game. You supply Live2D's Cubism Core."
   },
   "author": {
-    "name": "Owen Liu"
+    "name": "PrisX",
+    "url": "https://github.com/PrisX/prismatix-extensions"
   },
   "license": "MIT",
-  "homepage": "https://github.com/owenliu0924/prismatix-ext-live2d/blob/main/docs/guide.md",
-  "repository": "https://github.com/owenliu0924/prismatix-ext-live2d",
+  "homepage": "https://github.com/PrisX/prismatix-extensions/blob/main/live2d/docs/guide.md",
+  "repository": "https://github.com/PrisX/prismatix-extensions",
   "keywords": [
+    "official",
     "live2d",
     "cubism",
     "character",

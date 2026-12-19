@@ -3,8 +3,9 @@
   "schemaRevision": 2,
   "language": "typescript",
   "id": "live2d-cubism",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "requiredEngineVersion": ">=0.1.0 <0.2.0",
+  "apiVersion": "0.1",
   "entry": "main.ts",
   "capabilities": [
     "runtime",
@@ -258,7 +259,7 @@
           },
           "default": "Idle",
           "optionsFrom": {
-            "provider": "owenliu0924/live2d-cubism:motions"
+            "provider": "prisx/live2d-cubism:motions"
           }
         },
         {
@@ -664,7 +665,7 @@
           },
           "required": true,
           "optionsFrom": {
-            "provider": "owenliu0924/live2d-cubism:motions"
+            "provider": "prisx/live2d-cubism:motions"
           }
         },
         {
@@ -788,7 +789,7 @@
           },
           "default": "",
           "optionsFrom": {
-            "provider": "owenliu0924/live2d-cubism:expressions"
+            "provider": "prisx/live2d-cubism:expressions"
           }
         }
       ]
@@ -1186,7 +1187,7 @@
           },
           "required": true,
           "optionsFrom": {
-            "provider": "owenliu0924/live2d-cubism:parameters"
+            "provider": "prisx/live2d-cubism:parameters"
           }
         },
         {

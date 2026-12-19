@@ -24,7 +24,7 @@ dropdowns of a model's motions, expressions and parameters. It only reads the
 project; Studio asks before it loads it.
 
 Guide with a worked example, setup, limits and the licence terms in four
-languages: https://github.com/owenliu0924/prismatix-ext-live2d
+languages: https://github.com/PrisX/prismatix-extensions/blob/main/live2d/docs/guide.md
 
 在劇情裡顯示 Live2D 模型；Cubism Core 請自行向 Live2D 取得並同意其授權。／
 在剧情里显示 Live2D 模型；Cubism Core 请自行向 Live2D 获取并同意其许可。／

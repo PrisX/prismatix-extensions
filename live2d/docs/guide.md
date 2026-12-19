@@ -7,7 +7,7 @@ as it was after a load or a rollback. This guide walks through one scene;
 [the README](../README.md) has installation and the command table.
 
 ```sh
-prismatix extension add ./owenliu0924-live2d-cubism-0.4.0.pxext --allow-native
+prismatix extension add ./prisx-live2d-cubism-0.5.0.pxext --allow-native
 ```
 
 (the `.pxext` files from the repository's Releases page; it is not in an
@@ -102,10 +102,10 @@ speaks, the way the Player dims sprites that are not speaking.
 flips the model; its gaze stays on the same side of the screen.
 `live2d.hide` fades it out.
 
-To try it yourself: `node tools/sample.mjs --engine <PrismatiXEngine
-checkout>` packs the extension, installs it into a new project with this
-sample and validates it; add `--player <PrismatiXPlayerQA> --packager
-<PrismatiXPackager>` to play the journey and keep its screenshots.
+To try it yourself: `node tools/check.mjs live2d-cubism` at the root of
+this repository packs the extension, installs it into a new project with
+this sample and the mock Core, validates it and plays the journey in the QA
+Player, keeping its screenshots in `out/frames/live2d-cubism/`.
 
 ## In PrismatiX Studio
 

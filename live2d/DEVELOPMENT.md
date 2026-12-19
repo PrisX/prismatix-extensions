@@ -37,9 +37,9 @@ frame.update ── Live2DScene.update ──► parameters (motion, expression,
 the Windows QA Player (see "What has been tested"); physics is not
 implemented.
 
-Needs: PrismatiXEngine `3503043` or later (CI pins
-`350304356704350f1454260eddfba5f6a1e0df6e`), PrismatiX Studio 0.1.0 or later
-for the Studio side, CMake, a C compiler and Node.js 22.18+ for the tests.
+Needs: the PrismatiX engine release the repository pins (`engine.json` at its
+root, 0.1.0-rc.3), PrismatiX Studio 0.1.0 or later for the Studio side,
+CMake, a C compiler and Node.js 22.18+ for the tests.
 Windows, macOS, Linux and Android (arm64) Players load the plugin; the Web
 and iOS Players do not.
 
@@ -57,14 +57,13 @@ and move to the saved state and does not replay a one-shot motion.
 | `extension/` | The extension: manifest, `pxext.json`, `main.ts`, `src/*.ts`, tests, `screenshots/` |
 | `extension/src/` | `scene.ts` (models, fades, restore), `renderer.ts` (raw meshes), `motion.ts`, `pose.ts`, `expressive.ts` (gaze, lip sync), `protocol.ts` (wire format) |
 | `extension/studio.ts`, `extension/studio/` | The Studio side: `model.ts` (reading models and Stories, the dropdown choices; no DOM), `inspector.ts`, `preview.ts` and `preview-model.ts` (the motion and expression preview), `import.ts`, `sdk.ts` (a copy of Studio's `@prismatix/studio-sdk` types) |
-| `extension/dist/studio.js` | The Studio side as Studio loads it, built from `studio.ts` by `tools/build-studio.mjs`; committed so a source copy works in Studio |
+| `extension/dist/studio.js` | The Studio side as Studio loads it, built from `studio.ts` by the engine's CLI (`extension build`); committed so a source copy works in Studio |
 | `native/` | The C bridge (`cubism_bridge.c`), the voice envelope (`audio_envelope.c`), the plugin glue (`px_live2d_plugin.c`), `cubism_smoke`, and a mock Core + plugin harness for tests (`native/test/`) |
 | `native/vendor/` | A copy of the engine's `PxPluginAbi.h`, so the plugin builds without an engine checkout, and stb_vorbis (MIT or public domain) |
 | `sample/` | The sample: a puppet the mock Core draws, a Story and a journey (CC0, `sample/PROVENANCE.md`) |
 | `docs/guide.md` | The guide with the worked example |
 | `tools/test.mjs` | Builds the plugin, the mock Core and the harness and runs every test (Windows, Linux, macOS) |
-| `tools/sample.mjs` | Packs the extension, installs it into a new project with the sample and validates it; with a QA Player, plays the journey |
-| `tools/build-studio.mjs` | Rebuilds `extension/dist/studio.js` and `extension/prismatix-extension.d.ts` with the engine's CLI (`--check` for CI) |
+| `../tools/check.mjs` | At the repository root, for every pack: checks the committed generated files and types, packs the extension, installs it into a new project with the sample and the mock Core, validates it and plays the journey in the QA Player |
 | `tools/sample-assets.mjs` | Writes the sample's puppet, motions, expressions and voice |
 | `DEVELOPMENT_NOTES.md` | What was awkward while building this, and what the engine has fixed since |
 
@@ -139,68 +138,47 @@ Content Security Policy allows no WebAssembly and no network, and Cubism
 Core never runs in Studio. Its preview therefore draws a schematic of the
 standard parameters from the motion and expression files.
 
-The providers are named `owenliu0924/live2d-cubism:<id>`, the package id this
+The providers are named `prisx/live2d-cubism:<id>`, the package id this
 extension is published under; Studio and the engine also accept that name
 from a source copy whose manifest id is `live2d-cubism`.
 
 After changing `studio.ts`, anything under `studio/` or the manifest,
-rebuild the bundle Studio loads and the handler types with the engine's CLI:
+rebuild the bundle Studio loads and the handler types with the pinned
+engine's CLI, from the repository root:
 
 ```sh
-node tools/build-studio.mjs --engine /path/to/PrismatiXEngine
+node tools/check.mjs live2d-cubism --update --no-play
 ```
 
-CI checks that the committed `extension/dist/studio.js` and
-`extension/prismatix-extension.d.ts` match their sources.
+`node tools/check.mjs` (and CI) fails when the committed
+`extension/dist/studio.js` or `extension/prismatix-extension.d.ts` differs
+from what that CLI makes of their sources.
 
 ## Releasing a `.pxext`
 
-**Automatically.** `.github/workflows/ci.yml` builds the plugin on Windows,
-Linux, macOS (Intel and Apple Silicon) and, with the runner's NDK, Android;
-packs and signs everything with the engine's CLI (built from the engine commit
-pinned in `ENGINE_REF`, because the CLI is not on npm), installs the result
-into a second project with the sample and validates it (`tools/sample.mjs`),
-and for a tag creates the GitHub release.
-Once:
+The repository's workflow (`.github/workflows/ci.yml` at its root) builds the
+plugin on Windows, Linux, macOS (Intel and Apple Silicon) and, with the
+runner's NDK, Android; its release job packs every pack with the pinned
+engine's CLI, the native libraries of every platform together, and uploads
+the release folder (`index.json`, the `.pxext` files, `SHA256SUMS`). The
+native packages are signed with the key in `PRISMATIX_EXTENSION_SIGNING_KEY`
+when the run has it, and otherwise with a throwaway key; `index.json` says
+which (`signature`). Only the project's maintainers hold the release key.
 
-1. `prismatix extension keygen ~/keys/owen-native.pem`, and keep that file safe:
-   users who accepted this key are asked again if it ever changes.
-2. In the repository's Settings, Secrets and variables, Actions, add a secret
-   `PRISMATIX_SIGNING_KEY` holding the whole PEM.
+By hand: build the plugin on each OS (`cmake -S native -B build && cmake
+--build build`; Android as above), gather every platform's library as
+`<dir>/live2d-cubism/<platform>/`, then from the repository root:
 
-Then for every release: raise `version` in `extension/live2d-cubism.pxextension`
-(and `extension/pxext.json` is read from it), commit, and
-`git tag v<version> && git push origin v<version>`. The tag must equal the
-manifest version or the run stops. The release is created as a **draft** (set
-`RELEASE_DRAFT` to `"false"` in the workflow to publish at once): look it over,
-then publish. A tag without the secret fails on purpose; other runs without it
-sign with a throwaway key and never publish.
+```sh
+node tools/check.mjs live2d-cubism --natives <dir> --signing-key <key.pem>
+```
 
-**By hand.** `prismatix extension pack` makes what users install: one `.pxext` for the
-extension and one native pack per platform whose library you built.
-
-1. On each OS, build the plugin (`cmake -S native -B build && cmake --build build`;
-   Android as above); it lands in `extension/native/<platform>/`.
-2. Gather every platform's library into `extension/native/<platform>/` on one
-   machine. The main package pins and signs each library, so pack needs them
-   together; a platform whose library is missing is left out of the package
-   (warning `PXCLIEXT2006`).
-3. Make a signing key once and keep it out of this repository:
-   `prismatix extension keygen ~/keys/owen-native.pem`.
-4. From a PrismatiX project that lists the extension:
-
-   ```sh
-   prismatix extension pack live2d-cubism --owner owenliu0924 --signing-key ~/keys/owen-native.pem
-   ```
-
-   This writes `dist/extensions/owenliu0924-live2d-cubism-0.4.0.pxext` and
-   `...-0.4.0-native-<platform>.pxext` for each platform. Core is never in a
-   package: the manifest only names it, per platform, with a hint that says
-   where it is in the SDK. `pxext.json` (in `extension/`) holds the package
-   metadata, including its license (MIT).
-5. Attach all the `.pxext` files to a GitHub release. Users install with
-   `prismatix extension add <url or file> --allow-native` (a URL needs
-   `--sha256`; the native packs are looked up beside the main package).
+This writes `dist/prisx-live2d-cubism-0.5.0.pxext` and
+`...-0.5.0-native-<platform>.pxext` for each platform. Core is never in a
+package: the manifest only names it, per platform, with a hint that says
+where it is in the SDK. Users install with
+`prismatix extension add <url or file> --allow-native` (a URL needs
+`--sha256`; the native packs are looked up beside the main package).
 
 `prismatix extension inspect <file>` shows what an installer is asked to
 trust: the native-code warning, the Studio side's permission and
@@ -254,15 +232,9 @@ of the same Player sources):
 Web (not supported), physics (not implemented), and whether masks and blend
 modes match Cubism's own renderer pixel for pixel.
 
-To type-check against the engine's real SDK types (`@prisx/prismatix-runtime`
-is not on npm yet), link an engine checkout whose `runtime-sdk` is built and
-run its `tsc`:
-
-```sh
-ln -s /path/to/PrismatiXEngine extension/.engine
-/path/to/PrismatiXEngine/node_modules/.bin/tsc -p extension/tsconfig.check.json
-/path/to/PrismatiXEngine/node_modules/.bin/tsc -p extension/tsconfig.studio.json
-```
+`node tools/check.mjs` type-checks `extension/tsconfig.json` and
+`extension/tsconfig.studio.json` against the pinned engine's packages, in a
+new project that installed them from the release.
 
 **Not tested:** macOS, Linux in a Player, a real device (only the emulator),
 and whether masks and blend modes match Cubism's own renderer pixel for pixel.
