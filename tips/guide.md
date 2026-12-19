@@ -107,7 +107,7 @@ The scene:
 [end]
 ```
 
-The pack's sample (`extensions/official/tips/sample/`) plays this with two
+The pack's sample (`tips/sample/` of this repository) plays this with two
 profiles, three categories and a journey that checks the notices, the
 screen in zh-TW, ja and en, the keyboard, rollback, loading an older save
 and a new game.

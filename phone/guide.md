@@ -102,7 +102,7 @@ The scene:
 手機的畫面暗了下來。
 ```
 
-The pack's sample (`extensions/official/phone/sample/`) plays this scene
+The pack's sample (`phone/sample/` of this repository) plays this scene
 with a journey that checks the typing indicator, the sent and received
 messages, the caption, rollback, the replies in zh-TW, ja and en, the
 keyboard, the variable, the group thread, loading a save and a new game.

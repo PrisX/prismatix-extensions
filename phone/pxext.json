@@ -18,11 +18,11 @@
   },
   "author": {
     "name": "PrisX",
-    "url": "https://github.com/PrisX/PrismatiXEngine"
+    "url": "https://github.com/PrisX/prismatix-extensions"
   },
   "license": "MIT",
-  "homepage": "https://github.com/PrisX/PrismatiXEngine/blob/master/docs/official/phone.md",
-  "repository": "https://github.com/PrisX/PrismatiXEngine",
+  "homepage": "https://github.com/PrisX/prismatix-extensions/blob/main/phone/guide.md",
+  "repository": "https://github.com/PrisX/prismatix-extensions",
   "keywords": [
     "official",
     "phone",
