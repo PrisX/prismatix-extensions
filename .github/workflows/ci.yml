@@ -1,0 +1,172 @@
+name: Packs
+
+# Every push to main, pull request and manual run: each pack is built and
+# tested against the engine release engine.json pins (its npm tarballs and
+# QA Player, from the GitHub Release, checked against its SHA256SUMS) on
+# Windows, Linux and macOS (Apple silicon): sources checked, Live2D's plugin
+# built with its own tests, packed, installed into a new game with its
+# sample, validated, and its journeys played in the QA Player. The release
+# job then packs every pack once more with the Live2D plugin of every
+# platform and uploads the release folder (index.json, the .pxext files,
+# SHA256SUMS, guides and screenshots) as the artifact "official-packs".
+# Native packages are signed with a throwaway key here (index.json says
+# "signature": "throwaway"); release signing is the maintainers'.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, platform: win32-x64}
+          - {os: ubuntu-24.04, platform: linux-x64}
+          - {os: macos-15, platform: darwin-arm64}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Display, Vulkan (lavapipe) and audio libraries for the QA Player
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            xvfb libvulkan1 mesa-vulkan-drivers libgl1-mesa-dri libegl1 libgl1 libgles2 \
+            libasound2t64 libpulse0 libdbus-1-3 libudev1 libibus-1.0-5 libdrm2 libgbm1 \
+            libx11-6 libxext6 libxfixes3 libxi6 libxrandr2 libxrender1 libxcursor1 libxss1 libxtst6 \
+            libxkbcommon0 libwayland-client0 libwayland-cursor0 libwayland-egl1 libdecor-0-0 liburing2
+      - name: The QA Player draws with the runner's software GPU
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux)
+              icd="$(find /usr/share/vulkan/icd.d -name 'lvp_icd*.json' -print -quit)"
+              [ -n "$icd" ] || { echo "::error::Mesa lavapipe is not installed"; exit 1; }
+              {
+                echo "SDL_GPU_DRIVER=vulkan"
+                echo "VK_DRIVER_FILES=$icd"
+                echo "VK_ICD_FILENAMES=$icd"
+                echo "SDL_AUDIO_DRIVER=dummy"
+                echo "SDL_VIDEO_DRIVER=x11"
+              } >> "$GITHUB_ENV" ;;
+            Windows) echo "SDL_GPU_DRIVER=direct3d12" >> "$GITHUB_ENV" ;;
+            macOS) echo "SDL_GPU_DRIVER=metal" >> "$GITHUB_ENV" ;;
+          esac
+      - uses: actions/cache@v4
+        with:
+          path: .engine/downloads
+          key: engine-${{ matrix.platform }}-${{ hashFiles('engine.json') }}
+      - name: Build and test every pack against the pinned engine release
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a node tools/check.mjs --output dist
+          else
+            node tools/check.mjs --output dist
+          fi
+      - name: Keep the journeys' screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.platform }}
+          path: out/frames
+          if-no-files-found: ignore
+      - name: Keep this platform's Live2D plugin for the release job
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-live2d-cubism-${{ matrix.platform }}
+          path: live2d/extension/native/${{ matrix.platform }}
+          if-no-files-found: error
+
+  # Live2D's plugin for the platforms no check job runs: Intel macOS (built on
+  # Apple silicon, never run here) and Android (arm64-v8a, built with the
+  # runner's NDK, never run here).
+  native:
+    name: native (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, platform: darwin-x64}
+          - {os: ubuntu-24.04, platform: android-arm64}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the plugin
+        if: matrix.platform == 'darwin-x64'
+        run: |
+          cmake -S live2d/native -B build -DCMAKE_BUILD_TYPE=Release -DPX_PLATFORM=darwin-x64 -DCMAKE_OSX_ARCHITECTURES=x86_64
+          cmake --build build --config Release --target px_live2d
+      - name: Build the plugin with the NDK (arm64-v8a, API 26, 16 KB pages) and check it
+        if: matrix.platform == 'android-arm64'
+        run: |
+          ndk="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
+          [ -n "$ndk" ] && [ -d "$ndk" ] || { echo "::error::no Android NDK on this runner"; exit 1; }
+          cmake -S live2d/native -B build -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE="$ndk/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26
+          cmake --build build --target px_live2d
+          bin="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          library=live2d/extension/native/android-arm64/libpx_live2d.so
+          "$bin/llvm-readelf" -h "$library" | grep -q AArch64
+          if "$bin/llvm-readelf" -lW "$library" | awk '$1 == "LOAD" && $NF != "0x4000" {bad = 1} END {exit !bad}'; then
+            echo "::error::a LOAD segment is not 16 KB aligned"; exit 1
+          fi
+          "$bin/llvm-nm" -D --defined-only "$library" | grep -q px_plugin_init
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-live2d-cubism-${{ matrix.platform }}
+          path: live2d/extension/native/${{ matrix.platform }}
+          if-no-files-found: error
+
+  release:
+    name: release folder (index.json and every .pxext)
+    needs: [check, native]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/cache@v4
+        with:
+          path: .engine/downloads
+          key: engine-linux-x64-${{ hashFiles('engine.json') }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: native-*
+          path: natives-download
+      - name: Every platform's Live2D plugin where tools/check.mjs --natives looks
+        run: |
+          for folder in natives-download/native-live2d-cubism-*; do
+            platform="${folder##*/native-live2d-cubism-}"
+            mkdir -p "natives/live2d-cubism/$platform"
+            cp -r "$folder"/. "natives/live2d-cubism/$platform/"
+          done
+          find natives -type f | sort
+      - name: Pack every pack with every platform, install and validate
+        run: node tools/check.mjs --no-play --natives natives --output dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: official-packs
+          path: dist
+          if-no-files-found: error
