@@ -53,8 +53,8 @@ Live2D; its native packages must sit beside the main file).
   "dirty": false,                        // true: built from uncommitted changes
   "builtAt": "2026-12-20T12:00:00.000Z",
   "engine": {                            // the engine release the packs were tested against
-    "version": "0.1.0-rc.4",
-    "tag": "v0.1.0-rc.4",
+    "version": "0.1.0-rc.5",
+    "tag": "v0.1.0-rc.5",
     "repository": "https://github.com/PrisX/PrismatiXEngine"
   },
   "packs": [
