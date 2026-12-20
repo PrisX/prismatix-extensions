@@ -7,7 +7,7 @@ mirroring, and save, load and rollback that put a model back exactly as it was.
 
 Windows, macOS, Linux and Android (arm64); not the Web or iOS. An official
 PrismatiX pack (`prisx/live2d-cubism`), built and tested against PrismatiX
-0.1.0-rc.3; see the [repository's README](../README.md) for how it is built.
+0.1.0-rc.4; see the [repository's README](../README.md) for how it is built.
 
 The guide, with a worked example: [docs/guide.md](docs/guide.md).
 
