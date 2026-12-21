@@ -38,7 +38,7 @@ the Windows QA Player (see "What has been tested"); physics is not
 implemented.
 
 Needs: the PrismatiX engine release the repository pins (`engine.json` at its
-root, 0.1.0-rc.6), PrismatiX Studio 0.1.0 or later for the Studio side,
+root, 0.1.0-rc.7), PrismatiX Studio 0.1.0 or later for the Studio side,
 CMake, a C compiler and Node.js 22.18+ for the tests.
 Windows, macOS, Linux and Android (arm64) Players load the plugin; the Web
 and iOS Players do not.
