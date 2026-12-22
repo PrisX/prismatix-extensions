@@ -127,11 +127,16 @@ jobs:
           cmake --build build --target px_live2d
           bin="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin"
           library=live2d/extension/native/android-arm64/libpx_live2d.so
-          "$bin/llvm-readelf" -h "$library" | grep -q AArch64
-          if "$bin/llvm-readelf" -lW "$library" | awk '$1 == "LOAD" && $NF != "0x4000" {bad = 1} END {exit !bad}'; then
-            echo "::error::a LOAD segment is not 16 KB aligned"; exit 1
-          fi
-          "$bin/llvm-nm" -D --defined-only "$library" | grep -q px_plugin_init
+          # Each tool writes a file that is then checked: piped into `grep -q`, which stops
+          # reading at its first match, an LLVM tool fails with a broken pipe (exit 74).
+          "$bin/llvm-readelf" -h "$library" > "$RUNNER_TEMP/header.txt"
+          "$bin/llvm-readelf" -lW "$library" > "$RUNNER_TEMP/segments.txt"
+          "$bin/llvm-nm" -D --defined-only "$library" > "$RUNNER_TEMP/symbols.txt"
+          cat "$RUNNER_TEMP/segments.txt" "$RUNNER_TEMP/symbols.txt"
+          grep -q AArch64 "$RUNNER_TEMP/header.txt" || { echo "::error::not an AArch64 library"; exit 1; }
+          awk '$1 == "LOAD" {seen = 1; if ($NF != "0x4000") bad = 1} END {exit !(seen && !bad)}' "$RUNNER_TEMP/segments.txt" \
+            || { echo "::error::a LOAD segment is not 16 KB aligned"; exit 1; }
+          grep -qw px_plugin_init "$RUNNER_TEMP/symbols.txt" || { echo "::error::px_plugin_init is not exported"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: native-live2d-cubism-${{ matrix.platform }}
