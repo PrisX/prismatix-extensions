@@ -54,7 +54,8 @@ const flag = (name) => {
   return index >= 0;
 };
 const output = resolve(option("output") ?? join(repository, "dist"));
-const natives = option("natives") === undefined ? undefined : resolve(option("natives"));
+const nativesOption = option("natives");
+const natives = nativesOption === undefined ? undefined : resolve(nativesOption);
 const signingKeyOption = option("signing-key") ?? process.env.PRISMATIX_EXTENSION_SIGNING_KEY;
 const play = !flag("no-play");
 const build = !flag("no-build");

@@ -2,3 +2,6 @@
 dist/
 out/
 node_modules/
+# CI's release job gathers every platform's library here.
+/natives/
+/natives-download/
