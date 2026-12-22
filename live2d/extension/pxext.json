@@ -30,9 +30,5 @@
     "character",
     "lip-sync",
     "native"
-  ],
-  "screenshots": [
-    "screenshots/lip-sync.jpg",
-    "screenshots/beside-sprite.jpg"
   ]
 }

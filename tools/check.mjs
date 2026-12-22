@@ -11,7 +11,8 @@
 //      `extension types`, committed generated files checked fresh, the pack's
 //      tsconfig files type-checked, `extension pack --owner prisx`;
 //   4. a second new project installs the package (`extension add`), takes
-//      the pack's sample (Story, files, settings, journeys) and validates;
+//      the pack's sample, or its test game when it has no sample (Story,
+//      files, settings, journeys), and validates;
 //   5. with the release's QA Player, the game is built and the sample's
 //      journeys play (`prismatix test`); their screenshots are kept.
 //
@@ -73,6 +74,9 @@ const writeJson = (path, value) => writeFileSync(path, `${JSON.stringify(value, 
 const engine = await prepareEngine({qa: play, log});
 log(`engine ${engine.version} (${engine.platform}) from ${engine.source}`);
 
+/** The game a pack is played in: its sample, or a test game that is never packed or shown. */
+const gameFolder = (pack) => join(repository, pack.sample ?? pack.testGame);
+
 /** The import specifiers a pack may use: each public package's exported entry points. */
 function publicEntryPoints() {
   const allowed = new Set();
@@ -89,7 +93,7 @@ function publicEntryPoints() {
  */
 function isolationProblems(pack, allowed) {
   const source = join(repository, pack.source);
-  const sampleRoot = join(repository, pack.sample);
+  const sampleRoot = gameFolder(pack);
   const problems = [];
   const inside = (root, from, path) => {
     const target = resolve(dirname(from), path);
@@ -279,7 +283,7 @@ for (const pack of selected) {
     for (const locale of ["ja", "en"])
       writeJson(join(game.root, "Content", "Localization", `${locale}.json`), {...base, locale, fontChain: []});
     game.run(["add", "fonts", "--project", "."]);
-    const sample = join(repository, pack.sample);
+    const sample = gameFolder(pack);
     for (const entry of readdirSync(sample, {withFileTypes: true}))
       if (entry.isDirectory()) cpSync(join(sample, entry.name), join(game.root, entry.name), {recursive: true, force: true});
     const scene = readdirSync(join(sample, "Story")).find((name) => name.endsWith(".pxstory"));

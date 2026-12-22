@@ -157,9 +157,9 @@ const cubismOfMoc: Record<number, string> = {1: "3.0", 2: "3.3", 3: "4.0", 4: "4
 
 /** A .moc3's format version (the byte after "MOC3") and the Cubism release that introduced it; null when it is not a moc3. */
 export function mocVersion(bytes: Uint8Array): {version: number; cubism: string | null; mock?: true} | null {
-  // The 8-byte stand-ins the repository's mock Core reads ("MOCK" or "PUPP" and a version), as the sample's puppet uses.
+  // The 8-byte stand-ins the repository's mock Core reads ("MOCK" or "PATT" and a version), for tests.
   const magic = String.fromCharCode(...bytes.subarray(0, 4));
-  if (bytes.length === 8 && (magic === "MOCK" || magic === "PUPP")) return {version: bytes[4]!, cubism: null, mock: true};
+  if (bytes.length === 8 && (magic === "MOCK" || magic === "PATT")) return {version: bytes[4]!, cubism: null, mock: true};
   if (bytes.length < 5 || bytes[0] !== 0x4d || bytes[1] !== 0x4f || bytes[2] !== 0x43 || bytes[3] !== 0x33) return null;
   const version = bytes[4]!;
   return {version, cubism: cubismOfMoc[version] ?? null};
@@ -462,7 +462,7 @@ export function coreStatus(files: readonly string[]): CoreStatus[] {
 export interface ModelReport {
   readonly summary: ModelSummary;
   readonly moc: {readonly path: string; readonly size: number; readonly version: number | null; readonly cubism: string | null;
-    /** The mock Core's stand-in, not a Cubism moc (the sample's puppet). */
+    /** The mock Core's stand-in, not a Cubism moc (tests). */
     readonly mock?: true} | null;
   readonly textures: readonly {readonly path: string; readonly bytes: Uint8Array | null; readonly type: string | null}[];
   readonly motions: readonly {readonly group: string; readonly motions: readonly {readonly file: string; readonly duration: number | null; readonly loop: boolean}[]}[];

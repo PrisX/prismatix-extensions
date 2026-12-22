@@ -106,7 +106,7 @@ function displayInfoParameters(source) {
 var cubismOfMoc = { 1: "3.0", 2: "3.3", 3: "4.0", 4: "4.2", 5: "5.0", 6: "5.3" };
 function mocVersion(bytes2) {
   const magic = String.fromCharCode(...bytes2.subarray(0, 4));
-  if (bytes2.length === 8 && (magic === "MOCK" || magic === "PUPP")) return { version: bytes2[4], cubism: null, mock: true };
+  if (bytes2.length === 8 && (magic === "MOCK" || magic === "PATT")) return { version: bytes2[4], cubism: null, mock: true };
   if (bytes2.length < 5 || bytes2[0] !== 77 || bytes2[1] !== 79 || bytes2[2] !== 67 || bytes2[3] !== 51) return null;
   const version = bytes2[4];
   return { version, cubism: cubismOfMoc[version] ?? null };

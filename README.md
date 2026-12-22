@@ -23,7 +23,7 @@ Each pack's name and description are in zh-TW, zh-CN, ja and en (its
 
 ```sh
 prismatix extension add ./prisx-map-select-1.1.0.pxext
-prismatix extension add ./prisx-live2d-cubism-0.5.0.pxext --allow-native
+prismatix extension add ./prisx-live2d-cubism-0.5.1.pxext --allow-native
 ```
 
 Live2D's native packages (`…-native-<platform>.pxext`) must be beside the
@@ -50,7 +50,8 @@ For each pack it checks that the sources import only the public packages and
 their own files, builds Live2D's plugin and runs its own tests, makes a new
 project with `prismatix create`, packs the pack there with `prismatix
 extension pack --owner prisx`, installs the package into a second new
-project with the pack's sample (`<pack>/sample/`), validates it, builds the
+project with the pack's sample (`<pack>/sample/`; for Live2D the test game in
+`live2d/test/game/`), validates it, builds the
 game with the QA Player and plays the sample's journeys (`prismatix test`).
 Screenshots go to `out/frames/<pack>/`.
 
@@ -80,7 +81,7 @@ throwaway key; release signing is the maintainers'.
 | Path | What |
 | --- | --- |
 | `map-select/`, `tips/`, `phone/` | A pack each: manifest, `pxext.json`, scripts, screens, `screenshots/`, `guide.md`, `sample/` |
-| `live2d/` | Live2D: `extension/` (the pack), `native/` (the C plugin), `sample/`, `docs/guide.md`, `tools/test.mjs` |
+| `live2d/` | Live2D: `extension/` (the pack), `native/` (the C plugin), `docs/guide.md`, `test/game/` (for the checks only; not packed), `tools/test.mjs` |
 | `tools/check.mjs` | The one command that builds and tests everything |
 | `tools/packs.mjs` | Which folders are packs |
 | `engine.json` | The engine release the packs are built against |
@@ -92,8 +93,8 @@ from the Live2D extension's own repository.
 
 ## License
 
-MIT ([LICENSE](LICENSE)), copyright Owen Liu. The samples' files are CC0-1.0
-(each `sample/PROVENANCE.md`). The PrismatiX names and logo are not covered
+MIT ([LICENSE](LICENSE)), copyright Owen Liu. The samples' files and
+Live2D's test game are CC0-1.0 (each folder's `PROVENANCE.md`). The PrismatiX names and logo are not covered
 by the MIT License: see [TRADEMARKS.md](TRADEMARKS.md). Live2D's Cubism Core
 is not in this repository and never was; read [live2d/README.md](live2d/README.md)
 before you release a game with it.

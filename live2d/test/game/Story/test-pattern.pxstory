@@ -1,0 +1,27 @@
+; The test game of the Live2D pack: the test pattern the mock Core in this
+; repository draws, played by tests/journeys/live2d.mjs. Not a sample.
+*開場
+[bg street]
+[live2d.show id=圖樣 model=Assets/Live2D/Pattern/pattern.model3.json x=0.5 y=1.05 height=0.95 fade=0.5]
+測試圖樣淡入。
+[live2d.look id=圖樣 mode=pointer]
+@圖樣[voice=Assets/voice/tones.wav] 有語音：長條跟著音量。
+@圖樣 沒有語音：長條跟著文字。
+[live2d.expression id=圖樣 name=wide]
+[live2d.motion id=圖樣 group=TapBody wait=true]
+@圖樣 動作結束，回到待機。
+[show shirone left]
+[live2d.move id=圖樣 x=0.72 duration=0.6]
+[live2d.tint id=圖樣 brightness=0.7]
+@白音 我是一般的立繪，圖樣調暗了。
+[live2d.tint id=圖樣 brightness=1]
+[live2d.expression id=圖樣 name=patch]
+[live2d.look id=圖樣 mode=point x=0.25 y=0.45]
+@圖樣 看向指定的位置。
+[live2d.motion id=圖樣 group=Dip]
+[live2d.move id=圖樣 mirror=true]
+@圖樣 左右翻轉。
+[hide shirone]
+[live2d.hide id=圖樣 fade=0.5]
+測試圖樣淡出。
+[end]

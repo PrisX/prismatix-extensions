@@ -29,8 +29,8 @@ dist/
   prisx-map-select-1.1.0.pxext
   prisx-tips-1.1.0.pxext
   prisx-phone-1.1.0.pxext
-  prisx-live2d-cubism-0.5.0.pxext              main package
-  prisx-live2d-cubism-0.5.0-native-<platform>.pxext   one per platform built
+  prisx-live2d-cubism-0.5.1.pxext              main package
+  prisx-live2d-cubism-0.5.1-native-<platform>.pxext   one per platform built
   packs/<name>/guide.md                        the pack's guide (Markdown)
   packs/<name>/README.md                       its short README
   packs/<name>/<name>.pxextension              its manifest (commands, routes, strings)
@@ -110,7 +110,8 @@ made with `--no-play` (CI's release job packs every platform with
   maps directly: `OfficialPack.name` = `name`, `id` = `id`, `version`,
   `displayName(s)`, `description(s)`, `license`, `homepage`, `commands`,
   `routes`, `capabilities`; `screenshots` and `guide` are paths in the
-  folder; `preview` is the first screenshot; `file` is the `.pxext` in the
+  folder; `preview` is the first screenshot (`screenshots` is empty for a
+  pack without pictures, as Live2D: show a neutral placeholder); `file` is the `.pxext` in the
   folder (no packing on first use any more).
 - **Installer bundling** (`scripts/bundle-engine.mjs --official <engine
   checkout>`): take `--official <release folder>` (the `official-packs`

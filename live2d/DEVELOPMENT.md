@@ -54,17 +54,17 @@ and move to the saved state and does not replay a one-shot motion.
 
 | Path | What |
 | --- | --- |
-| `extension/` | The extension: manifest, `pxext.json`, `main.ts`, `src/*.ts`, tests, `screenshots/` |
+| `extension/` | The extension: manifest, `pxext.json`, `main.ts`, `src/*.ts`, tests |
 | `extension/src/` | `scene.ts` (models, fades, restore), `renderer.ts` (raw meshes), `motion.ts`, `pose.ts`, `expressive.ts` (gaze, lip sync), `protocol.ts` (wire format) |
 | `extension/studio.ts`, `extension/studio/` | The Studio side: `model.ts` (reading models and Stories, the dropdown choices; no DOM), `inspector.ts`, `preview.ts` and `preview-model.ts` (the motion and expression preview), `import.ts`, `sdk.ts` (a copy of Studio's `@prismatix/studio-sdk` types) |
 | `extension/dist/studio.js` | The Studio side as Studio loads it, built from `studio.ts` by the engine's CLI (`extension build`); committed so a source copy works in Studio |
 | `native/` | The C bridge (`cubism_bridge.c`), the voice envelope (`audio_envelope.c`), the plugin glue (`px_live2d_plugin.c`), `cubism_smoke`, and a mock Core + plugin harness for tests (`native/test/`) |
 | `native/vendor/` | A copy of the engine's `PxPluginAbi.h`, so the plugin builds without an engine checkout, and stb_vorbis (MIT or public domain) |
-| `sample/` | The sample: a puppet the mock Core draws, a Story and a journey (CC0, `sample/PROVENANCE.md`) |
+| `test/game/` | The game the checks play: a test pattern of plain shapes the mock Core draws, a Story and a journey (CC0, `test/game/PROVENANCE.md`). Not in the package, not a sample |
 | `docs/guide.md` | The guide with the worked example |
 | `tools/test.mjs` | Builds the plugin, the mock Core and the harness and runs every test (Windows, Linux, macOS) |
-| `../tools/check.mjs` | At the repository root, for every pack: checks the committed generated files and types, packs the extension, installs it into a new project with the sample and the mock Core, validates it and plays the journey in the QA Player |
-| `tools/sample-assets.mjs` | Writes the sample's puppet, motions, expressions and voice |
+| `../tools/check.mjs` | At the repository root, for every pack: checks the committed generated files and types, packs the extension, installs it into a new project with the test game and the mock Core, validates it and plays the journey in the QA Player |
+| `tools/test-pattern.mjs` | Writes the test game's model, motions, expressions and voice |
 | `DEVELOPMENT_NOTES.md` | What was awkward while building this, and what the engine has fixed since |
 
 ## Building from source
@@ -173,8 +173,8 @@ By hand: build the plugin on each OS (`cmake -S native -B build && cmake
 node tools/check.mjs live2d-cubism --natives <dir> --signing-key <key.pem>
 ```
 
-This writes `dist/prisx-live2d-cubism-0.5.0.pxext` and
-`...-0.5.0-native-<platform>.pxext` for each platform. Core is never in a
+This writes `dist/prisx-live2d-cubism-0.5.1.pxext` and
+`...-0.5.1-native-<platform>.pxext` for each platform. Core is never in a
 package: the manifest only names it, per platform, with a hint that says
 where it is in the SDK. Users install with
 `prismatix extension add <url or file> --allow-native` (a URL needs
@@ -195,7 +195,7 @@ of the same Player sources):
   parameter bank, gaze and the mouth as plain unit tests; the renderer
   against a fake raw host that enforces the Player's rules; the whole script
   side against the **real plugin library** and the mock Core (the test model
-  and the puppet): vertices, masks, blend modes, fades and colors, mirror,
+  and the test pattern): vertices, masks, blend modes, fades and colors, mirror,
   eased moves, draw order, hide with a fade, restore without replaying a
   motion, lip sync through the plugin's envelope service (8-, 16-bit and
   float WAV; an unreadable file falls back to the text), Core beside the
@@ -204,15 +204,15 @@ of the same Player sources):
   in but no test feeds it an Ogg file.
 - `node tools/sample.mjs` with the QA Player on Windows: packs the extension
   (win32-x64 library), installs it into a fresh Starter (`extension
-  inspect`, `add`, `verify`), validates the game with the sample and the mock
+  inspect`, `add`, `verify`), validates the game with the test game's files and the mock
   Core (`validate --target desktop --platform win32-x64`), builds it and
-  plays `sample/tests/journeys/live2d.mjs`: fade-in and idle, voice and text
+  plays `test/game/tests/journeys/live2d.mjs`: fade-in and idle, voice and text
   lip sync, pointer and point gaze, a motion that holds the Story, dimming
   beside a sprite, mirror, rollback and load restoring the line's state
   without replaying a motion, hide, a new game. Passed.
 - **With Live2D's real Cubism Core** (Core 06.00.0001, a copy already on the
   development machine) and Live2D's Haru sample model, in the Windows QA
-  Player, from a local copy of the sample that is never committed: Haru fades
+  Player, from a local copy of the test game that is never committed: Haru fades
   in, idles, moves her mouth with a voice, turns to the pointer, plays
   `TapBody` with an expression (the pose switches her arms), moves, dims,
   mirrors and fades out. `cubism_smoke` describes and updates Haru and
@@ -220,7 +220,7 @@ of the same Player sources):
 - Stage effects, with the mock Core: a `[camera]` zoom and a `[flash]` to
   black do not reach the model (it is drawn after the Stage).
 - The Studio side: the built `dist/studio.js` loaded in a browser page with a
-  stand-in for Studio's `studio` object over the sample (inspector and
+  stand-in for Studio's `studio` object over the test game (inspector and
   preview in zh-TW and en, dark and light; motion and expression previews;
   the dropdown providers; the importer's plan). **Not** loaded in PrismatiX
   Studio itself for 0.4.0.

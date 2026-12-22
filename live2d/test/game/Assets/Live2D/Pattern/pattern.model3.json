@@ -1,0 +1,65 @@
+{
+  "Version": 3,
+  "FileReferences": {
+    "Moc": "pattern.moc3",
+    "Textures": [
+      "pattern.png"
+    ],
+    "Pose": "pattern.pose3.json",
+    "Expressions": [
+      {
+        "Name": "wide",
+        "File": "expressions/wide.exp3.json"
+      },
+      {
+        "Name": "patch",
+        "File": "expressions/patch.exp3.json"
+      },
+      {
+        "Name": "narrow",
+        "File": "expressions/narrow.exp3.json"
+      }
+    ],
+    "Motions": {
+      "Idle": [
+        {
+          "File": "motions/idle_sway.motion3.json",
+          "FadeInTime": 0.5,
+          "FadeOutTime": 0.5
+        },
+        {
+          "File": "motions/idle_tilt.motion3.json",
+          "FadeInTime": 0.5,
+          "FadeOutTime": 0.5
+        }
+      ],
+      "TapBody": [
+        {
+          "File": "motions/swap.motion3.json"
+        }
+      ],
+      "Dip": [
+        {
+          "File": "motions/dip.motion3.json"
+        }
+      ]
+    }
+  },
+  "Groups": [
+    {
+      "Target": "Parameter",
+      "Name": "EyeBlink",
+      "Ids": [
+        "ParamEyeLOpen",
+        "ParamEyeROpen"
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Name": "LipSync",
+      "Ids": [
+        "ParamMouthOpenY"
+      ]
+    }
+  ]
+}

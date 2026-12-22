@@ -7,7 +7,7 @@ as it was after a load or a rollback. This guide walks through one scene;
 [the README](../README.md) has installation and the command table.
 
 ```sh
-prismatix extension add ./prisx-live2d-cubism-0.5.0.pxext --allow-native
+prismatix extension add ./prisx-live2d-cubism-0.5.1.pxext --allow-native
 ```
 
 (the `.pxext` files from the repository's Releases page; it is not in an
@@ -35,15 +35,15 @@ Live2D's Cubism Core in `NativeUserFiles/live2d-cubism/<platform>/`
 
 ## Worked example
 
-The repository's `sample/` is this scene, played by its journey in the QA
-Player. Its puppet is drawn by the repository's mock Core; with your own
-model and Live2D's Core the Story is the same.
+You supply the model and Live2D's Cubism Core; the pack brings neither. Here
+the model is in `Assets/Live2D/MyModel/` and its `id` is `主角`: put your own
+names there, and your model's own motion groups and expressions.
 
 ```pxstory
 *開場
 [bg street]
-[live2d.show id=人偶 model=Assets/Live2D/Puppet/puppet.model3.json x=0.5 y=1.05 height=0.95 fade=0.5]
-街角走出來一個小小的人偶。
+[live2d.show id=主角 model=Assets/Live2D/MyModel/MyModel.model3.json x=0.5 y=1.05 height=0.95 fade=0.5]
+主角從街角走了過來。
 ```
 
 `x` and `y` place the model's feet as fractions of the screen (0.5, 1 is the
@@ -51,22 +51,22 @@ bottom centre), `height` is its canvas as a fraction of the screen height.
 `fade=0.5` fades it in over half a second. Its `Idle` motions take turns.
 
 ```pxstory
-[live2d.look id=人偶 mode=pointer]
-@人偶[voice=Assets/voice/puppet-hello.wav] 你好！我是 Live2D 擴充畫出來的人偶。
-@人偶 這句沒有語音，所以嘴巴跟著文字動。
+[live2d.look id=主角 mode=pointer]
+@主角[voice=Assets/voice/hello.wav] 早安！等很久了嗎？
+@主角 這句沒有語音，嘴巴會跟著文字動。
 ```
 
 From now on it turns toward the mouse or the last touch. The line is spoken
-by `人偶`, the model's `id`, so its mouth moves: with the voice's loudness on
+by `主角`, the model's `id`, so its mouth moves: with the voice's loudness on
 the first line, while the text types out on the second. For a speaker with
-another name, or several, use `[live2d.lipsync id=人偶 speaker=白音,Shirone]`
+another name, or several, use `[live2d.lipsync id=主角 speaker=白音,Shirone]`
 (names as the name box shows them, or character ids). `mode=voice`,
 `text` or `off` choose the source; `gain` opens the mouth wider or less.
 
 ```pxstory
-[live2d.expression id=人偶 name=smile]
-[live2d.motion id=人偶 group=TapBody wait=true]
-@人偶 揮完手了，接著回到待機動作。
+[live2d.expression id=主角 name=smile]
+[live2d.motion id=主角 group=TapBody wait=true]
+@主角 動作做完，就回到待機。
 ```
 
 The expression stays until another one (or `name=` empty). The motion
@@ -76,10 +76,10 @@ ends (Skip does not wait), `index=-1` picks one of the group at random and
 
 ```pxstory
 [show shirone left]
-[live2d.move id=人偶 x=0.72 duration=0.6]
-[live2d.tint id=人偶 brightness=0.7]
-@白音 我是一般的立繪，站在人偶旁邊。
-[live2d.tint id=人偶 brightness=1]
+[live2d.move id=主角 x=0.72 duration=0.6]
+[live2d.tint id=主角 brightness=0.7]
+@白音 我是一般的立繪，站在旁邊。
+[live2d.tint id=主角 brightness=1]
 ```
 
 `live2d.move` changes only what you write (`x`, `y`, `height`, `z`,
@@ -87,25 +87,20 @@ ends (Skip does not wait), `index=-1` picks one of the group at random and
 speaks, the way the Player dims sprites that are not speaking.
 
 ```pxstory
-[live2d.expression id=人偶 name=blush]
-[live2d.look id=人偶 mode=point x=0.25 y=0.45]
-@人偶 我在看白音喔。
-[live2d.motion id=人偶 group=Nod]
-[live2d.move id=人偶 mirror=true]
-@人偶 轉過來也可以。
+[live2d.expression id=主角 name=blush]
+[live2d.look id=主角 mode=point x=0.25 y=0.45]
+@主角 我在看白音。
+[live2d.motion id=主角 group=Nod]
+[live2d.move id=主角 mirror=true]
+@主角 轉過來也可以。
 [hide shirone]
-[live2d.hide id=人偶 fade=0.5]
-人偶揮揮手，消失在街角。
+[live2d.hide id=主角 fade=0.5]
+主角消失在街角。
 ```
 
 `mode=point` looks at a point of the screen (0, 0 top-left). `mirror=true`
 flips the model; its gaze stays on the same side of the screen.
 `live2d.hide` fades it out.
-
-To try it yourself: `node tools/check.mjs live2d-cubism` at the root of
-this repository packs the extension, installs it into a new project with
-this sample and the mock Core, validates it and plays the journey in the QA
-Player, keeping its screenshots in `out/frames/live2d-cubism/`.
 
 ## In PrismatiX Studio
 

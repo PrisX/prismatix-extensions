@@ -20,7 +20,7 @@ the main package `prisx-live2d-cubism-<version>.pxext` and the
 one folder, then in your project:
 
 ```sh
-prismatix extension add ./prisx-live2d-cubism-0.5.0.pxext --allow-native
+prismatix extension add ./prisx-live2d-cubism-0.5.1.pxext --allow-native
 ```
 
 Add `--platform win32-x64,android-arm64` (every platform you need) to build

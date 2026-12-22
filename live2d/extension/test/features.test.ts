@@ -1,5 +1,5 @@
-// The 0.4 features against the real plugin and the mock Core's puppet (the
-// sample's model): fades, brightness, mirror, eased moves, draw order, look-at,
+// The 0.4 features against the real plugin and the mock Core's test
+// pattern (test/game): fades, brightness, mirror, eased moves, draw order, look-at,
 // lip sync (voice through the plugin's envelope service, and text), pose,
 // restoring after a load or rollback, and the envelope service itself.
 // Run through tools/test.mjs; skipped without LIVE2D_NATIVE_BUILD.
@@ -19,12 +19,12 @@ import {FakeRaw, HarnessNative, nativeBuild} from "./support.ts";
 
 const skip = nativeBuild === null || nativeBuild.plugin === "" ? "run tools/test.mjs (it builds the plugin, the mock Core and the harness)" : false;
 
-const sample = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "sample");
-const PUPPET = "Assets/Live2D/Puppet/puppet.model3.json";
+const game = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "test", "game");
+const PATTERN = "Assets/Live2D/Pattern/pattern.model3.json";
 
-/** The sample's puppet files, read from sample/ as the game would. */
-function readSample(path: string): Buffer {
-  return readFileSync(join(sample, path));
+/** The test game's files, read as the game would. */
+function readGameFile(path: string): Buffer {
+  return readFileSync(join(game, path));
 }
 
 /** A 16-bit mono WAV: `seconds` of a sine at `amplitude` (0-1), silence after `silentAfter`. */
@@ -56,7 +56,7 @@ function wav(seconds: number, amplitude: number, silentAfter = seconds, rate = 8
 
 function spec(overrides: Partial<ModelSpec> = {}): ModelSpec {
   return {
-    model: PUPPET, x: 0.5, y: 1, height: 1, z: 0, idle: "", breath: false, blink: false, motion: null, expression: "",
+    model: PATTERN, x: 0.5, y: 1, height: 1, z: 0, idle: "", breath: false, blink: false, motion: null, expression: "",
     params: {}, ...SPEC_DEFAULTS, ...overrides,
   };
 }
@@ -81,7 +81,7 @@ function setup(context: TestContext): Setup {
   const files: Record<string, Uint8Array> = {};
   const line: {current: LineInfo | null} = {current: null};
   const pointer: {current: {x: number; y: number} | null} = {current: null};
-  const read = (path: string): Uint8Array => files[path] ?? new Uint8Array(readSample(path));
+  const read = (path: string): Uint8Array => files[path] ?? new Uint8Array(readGameFile(path));
   let random = 1;
   const host: SceneHost = {
     readText: (path) => Buffer.from(read(path)).toString("utf8"),
@@ -117,14 +117,14 @@ const firstColor = (raw: FakeRaw) => {
   return [...mesh.vertexData.slice(4, 8)].map((value) => Math.round(value * 100) / 100);
 };
 
-test("the puppet loads with the mock Core: 15 drawables, irises masked by the eye whites", {skip}, (context) => {
+test("the test pattern loads with the mock Core: 15 drawables, diamonds masked by the windows", {skip}, (context) => {
   const {raw, log, run, state, scene} = setup(context);
   run(2, state({p: spec()}));
   assert.deepEqual(log.filter((line) => line.startsWith("error")), []);
   assert.deepEqual(scene.loaded, ["p"]);
-  // ArmB is hidden by the pose (PartArmB starts at 0) and the blush (ParamCheek 0).
+  // MarkB is hidden by the pose (PartMarkB starts at 0) and the patch (ParamCheek 0).
   const masked = raw.drawn().filter((mesh) => mesh.options.mask);
-  assert.equal(masked.length, 2, "two runs are clipped: the irises");
+  assert.equal(masked.length, 2, "two runs are clipped: the diamonds");
   assert.ok(raw.drawn().every((mesh) => mesh.options.phase === undefined || mesh.options.phase === "after-stage"));
 });
 
@@ -186,7 +186,7 @@ test("look follows the pointer and a point, and eases back when off", {skip}, (c
   pointer.current = {x: 0, y: 100};
   run(60, state({p: spec({look: {mode: "pointer", x: 0.5, y: 0.5}})}));
   assert.ok(report(scene).lookX < -0.5, `left: ${report(scene).lookX}`);
-  assert.ok(report(scene).lookY > 0, "up: the pointer is above the face");
+  assert.ok(report(scene).lookY > 0, "up: the pointer is above the model");
   run(60, state({p: spec({look: {mode: "point", x: 1, y: 0.5}})}));
   assert.ok(report(scene).lookX > 0.5, `right: ${report(scene).lookX}`);
   run(90, state({p: spec({look: {mode: "off", x: 0.5, y: 0.5}})}));
@@ -227,15 +227,15 @@ test("a voice the plugin cannot read falls back to the text, with one warning", 
   assert.equal(report(scene).mouthDriver, "none", "voice mode does not fall back");
 });
 
-test("the wave motion switches the arm pose; after a restore a one-shot motion is not replayed", {skip}, (context) => {
+test("a motion switches the pose; after a restore a one-shot motion is not replayed", {skip}, (context) => {
   const {run, state, scene} = setup(context);
-  const waving = spec({motion: {group: "TapBody", index: 0, loop: false, serial: 1}, idle: "Idle"});
-  run(60, state({p: waving}));
+  const swapping = spec({motion: {group: "TapBody", index: 0, loop: false, serial: 1}, idle: "Idle"});
+  run(60, state({p: swapping}));
   assert.equal(report(scene).motion, "TapBody[0]");
-  run(120, state({p: waving}));
+  run(120, state({p: swapping}));
   assert.match(report(scene).motion, /^Idle\[/u, "back to idle after 2.4 s");
   scene.restored();
-  run(2, state({p: waving}));
+  run(2, state({p: swapping}));
   assert.match(report(scene).motion, /^Idle\[/u, "the restored state's motion is not played again");
   const looping = spec({motion: {group: "TapBody", index: 0, loop: true, serial: 2}, idle: "Idle"});
   run(2, state({p: looping}));
@@ -244,24 +244,24 @@ test("the wave motion switches the arm pose; after a restore a one-shot motion i
   assert.equal(report(scene).motion, "TapBody[0]", "a looping motion resumes");
 });
 
-test("pose: one arm at a time, crossfading", () => {
-  const pose = parsePose(readSample("Assets/Live2D/Puppet/puppet.pose3.json").toString("utf8"));
-  const bank = new ParameterBank([], ["PartBody", "PartArmA", "PartArmB"]);
+test("pose: one part at a time, crossfading", () => {
+  const pose = parsePose(readGameFile("Assets/Live2D/Pattern/pattern.pose3.json").toString("utf8"));
+  const bank = new ParameterBank([], ["PartBody", "PartMarkA", "PartMarkB"]);
   const player = new PosePlayer(pose);
   player.reset(bank);
   bank.save();
-  assert.deepEqual([bank.part("PartArmA"), bank.part("PartArmB")], [1, 0]);
-  // A motion raises ArmB: it fades in over 0.3 s, ArmA stays until ArmB is half in.
+  assert.deepEqual([bank.part("PartMarkA"), bank.part("PartMarkB")], [1, 0]);
+  // A motion raises MarkB: it fades in over 0.3 s, MarkA stays until MarkB is half in.
   bank.restore();
-  bank.setPart("PartArmA", 0);
-  bank.setPart("PartArmB", 1);
+  bank.setPart("PartMarkA", 0);
+  bank.setPart("PartMarkB", 1);
   player.apply(bank, 0.1);
-  assert.ok(bank.part("PartArmB")! > 0.3 && bank.part("PartArmB")! < 0.4);
-  assert.equal(bank.part("PartArmA"), 1);
-  bank.setPart("PartArmA", 0);
-  bank.setPart("PartArmB", 1);
+  assert.ok(bank.part("PartMarkB")! > 0.3 && bank.part("PartMarkB")! < 0.4);
+  assert.equal(bank.part("PartMarkA"), 1);
+  bank.setPart("PartMarkA", 0);
+  bank.setPart("PartMarkB", 1);
   player.apply(bank, 0.3);
-  assert.deepEqual([bank.part("PartArmA"), bank.part("PartArmB")], [0, 1]);
+  assert.deepEqual([bank.part("PartMarkA"), bank.part("PartMarkB")], [0, 1]);
 });
 
 test("Gaze eases toward its target; mirror flips which way the model turns", () => {
@@ -280,7 +280,7 @@ test("Gaze eases toward its target; mirror flips which way the model turns", () 
 });
 
 test("Mouth: names are matched as written, any of a list, the id by default", () => {
-  assert.deepEqual(speakers("", "人偶"), ["人偶"]);
+  assert.deepEqual(speakers("", "圖樣"), ["圖樣"]);
   assert.deepEqual(speakers(" 白音 ,Koharu,", "x"), ["白音", "koharu"]);
   const mouth = new Mouth();
   const line: LineInfo = {active: true, speaker: "Koharu", voice: "", fullText: "hello", finished: false};
@@ -309,8 +309,8 @@ test("the envelope service measures WAV (8, 16-bit PCM, float) and refuses what 
   assert.throws(() => native.request("live2d.audio.envelope", encodeEnvelopeRequest(60, new Uint8Array([1, 2, 3, 4]))),
     /not a WAV or Ogg Vorbis file/u);
   assert.throws(() => native.request("live2d.audio.envelope", encodeEnvelopeRequest(0, wav(0.1, 0.5))), /rate/u);
-  // The sample's voice line: speech-like bursts and gaps.
+  // The test game's voice: bursts and gaps.
   const voice = decodeEnvelope(native.request("live2d.audio.envelope",
-    encodeEnvelopeRequest(60, new Uint8Array(readSample("Assets/voice/puppet-hello.wav")))));
+    encodeEnvelopeRequest(60, new Uint8Array(readGameFile("Assets/voice/tones.wav")))));
   assert.ok(Math.max(...voice) > 0.1 && Math.min(...voice) < 0.01);
 });

@@ -2,8 +2,10 @@
 // (`source`, holding <id>.pxextension and pxext.json) with a sample game
 // (`sample`: Story, Content or Assets, tests/journeys, and optional
 // prismatix.json settings to merge into the game) and a guide. `exclude`
-// lists what in `source` is not part of the package. A native pack also
-// names its CMake project, built for this computer before it is packed.
+// lists what in `source` is not part of the package. A pack that brings no
+// sample names a `testGame` instead: the same kind of folder, for the checks
+// only, never packed and never shown. A native pack also names its CMake
+// project, built for this computer before it is packed.
 export const owner = "prisx";
 
 export const packs = [
@@ -11,7 +13,7 @@ export const packs = [
     exclude: ["sample", "guide.md"]},
   {id: "tips", source: "tips", sample: "tips/sample", guide: "tips/guide.md", exclude: ["sample", "guide.md"]},
   {id: "phone", source: "phone", sample: "phone/sample", guide: "phone/guide.md", exclude: ["sample", "guide.md"]},
-  {id: "live2d-cubism", source: "live2d/extension", sample: "live2d/sample", guide: "live2d/docs/guide.md",
+  {id: "live2d-cubism", source: "live2d/extension", testGame: "live2d/test/game", guide: "live2d/docs/guide.md",
     exclude: ["test", "native", "node_modules"],
     // The copy of the engine's native ABI header the plugin builds with; must equal the pinned CLI's.
     header: "live2d/native/vendor/Engine/Native/PxPluginAbi.h",

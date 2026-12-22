@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- No screenshots and no sample model: the guide's example is written for your
+  own model. The commands, the plugin and saved games are unchanged.
+
 ## 0.5.0
 
 - An official pack: the package is `prisx/live2d-cubism` (it was
@@ -26,11 +31,11 @@
 - A load, rollback or new game shows the saved state at once and does not
   replay a one-shot motion. Saved state version 2; version-1 saves migrate.
 - Every command and parameter is labelled and described in zh-TW, zh-CN, ja
-  and en; the package's name and description too, with screenshots.
+  and en; the package's name and description too.
 - Studio: the model inspector previews each motion and expression; the Studio
   side speaks zh-TW, zh-CN, ja and en.
-- A sample (a puppet for the mock Core) and a journey that plays it in the QA
-  Player; a guide with a worked example; Live2D's licence terms stated with
+- A journey that plays the extension in the QA Player with a mock Core; a
+  guide with a worked example; Live2D's licence terms stated with
   links in four languages.
 - Tests run on Windows, Linux and macOS.
 
